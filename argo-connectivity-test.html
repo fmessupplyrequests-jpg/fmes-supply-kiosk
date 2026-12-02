@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ARGO Connectivity Test</title>
+<style>body{font:16px system-ui;background:#171512;color:#f3e9d4;max-width:650px;margin:45px auto;padding:18px}button{background:#c49a42;color:#171512;border:0;border-radius:8px;padding:14px;font-weight:bold}pre{white-space:pre-wrap;background:#29251e;padding:16px;border-radius:8px}small{color:#c4bda9}</style>
+<h1>ARGO Connection Test</h1><p>Checks whether the school network can reach the supply-system domain. No inventory changes are made.</p>
+<button id="test">Test ARGO Connection</button><pre id="out">Not tested yet.</pre>
+<small>Important: A browser CORS failure and a network block can look identical. This page cannot prove which one occurred.</small>
+<script>
+const out=document.getElementById('out'),btn=document.getElementById('test');
+btn.onclick=async()=>{
+btn.disabled=true;out.textContent='Testing…';
+const url='https://fmesupply.gdlforge.com/?connectivity_test='+Date.now();
+const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),10000);
+try {
+const r=await fetch(url,{method:'GET',mode:'cors',credentials:'omit',cache:'no-store',signal:controller.signal});
+out.textContent='HTTP response received: '+r.status+' '+r.statusText+'\nCORS permitted reading this response.\nThis does not establish API authentication or database access.';
+} catch(e) {
+out.textContent='Browser could not read the response: '+e.name+' — '+e.message+'\nPossible causes: school filtering, DNS/TLS/network error, server offline, or CORS.\nThis result alone cannot distinguish them.\nTry opening https://fmesupply.gdlforge.com/ directly in another browser tab to compare.';
+} finally {clearTimeout(timeout);btn.disabled=false;}
+};
+</script></html>
